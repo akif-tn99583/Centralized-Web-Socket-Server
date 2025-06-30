@@ -2,8 +2,7 @@ package com.technonext.centralizedwebsocketserver.service;
 
 import com.technonext.centralizedwebsocketserver.model.websocket.SessionMetadata;
 
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 public interface SessionManagementService {
     void registerSession(String sessionId, SessionMetadata metadata);
@@ -14,4 +13,7 @@ public interface SessionManagementService {
     void removeSession(String sessionId);
     void addSubscription(String sessionId, String subscription);
     void removeSubscription(String sessionId, String subscription);
+    int getActiveSessionCount();
+    Map<String, SessionMetadata> getAllSessions();
+    Set<String> getAllActiveSessions();
 }

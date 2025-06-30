@@ -2,19 +2,16 @@ package com.technonext.centralizedwebsocketserver.service.impl;
 
 import com.technonext.centralizedwebsocketserver.model.websocket.SessionMetadata;
 import com.technonext.centralizedwebsocketserver.service.SessionManagementService;
-import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
+@Slf4j
 public class SessionManagementServiceImpl implements SessionManagementService {
 
     private final Map<String, SessionMetadata> sessions = new ConcurrentHashMap<>();
@@ -28,6 +25,8 @@ public class SessionManagementServiceImpl implements SessionManagementService {
             userSessions.computeIfAbsent(metadata.userId(), k -> ConcurrentHashMap.newKeySet())
                     .add(sessionId);
         }
+
+        log.info("Registered session: {} for user: {}", sessionId, metadata.userId());
     }
 
     @Override
@@ -37,11 +36,13 @@ public class SessionManagementServiceImpl implements SessionManagementService {
 
     @Override
     public Set<String> getSessionsForUser(String userId) {
+        if (userId == null) return Set.of();
         return userSessions.getOrDefault(userId, Set.of());
     }
 
     @Override
     public Set<String> getSessionsForRide(String rideId) {
+        if (rideId == null) return Set.of();
         return sessions.values().stream()
                 .filter(session -> session.subscriptions().contains("ride:" + rideId))
                 .map(SessionMetadata::sessionId)
@@ -76,6 +77,7 @@ public class SessionManagementServiceImpl implements SessionManagementService {
                 }
             }
         }
+        log.info("Removed session: {}", sessionId);
     }
 
     @Override
@@ -94,6 +96,7 @@ public class SessionManagementServiceImpl implements SessionManagementService {
                     current.lastActivity()
             );
             sessions.put(sessionId, updated);
+            log.info("Added subscription {} to session {}", subscription, sessionId);
         }
     }
 
@@ -113,6 +116,20 @@ public class SessionManagementServiceImpl implements SessionManagementService {
                     current.lastActivity()
             );
             sessions.put(sessionId, updated);
+            log.info("Removed subscription {} from session {}", subscription, sessionId);
         }
+    }
+
+    // Additional helper methods for monitoring
+    public int getActiveSessionCount() {
+        return sessions.size();
+    }
+
+    public Map<String, SessionMetadata> getAllSessions() {
+        return new HashMap<>(sessions);
+    }
+
+    public Set<String> getAllActiveSessions() {
+        return new HashSet<>(sessions.keySet());
     }
 }
