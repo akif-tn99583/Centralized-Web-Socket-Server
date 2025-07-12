@@ -4,5 +4,5 @@ spring:
     consumer:
       group-id: websocket-gateway
       auto-offset-reset: latest
-    producer:
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+#    producer:
+#      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

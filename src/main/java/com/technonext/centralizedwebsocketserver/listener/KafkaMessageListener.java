@@ -15,8 +15,14 @@ public class KafkaMessageListener {
 
     @KafkaListener(topics = {"test-topic"})
     public void handleMessage(String message) {
-        // Just broadcast to all clients - no smart routing yet
         log.info("Received message: {}", message);
         messagingTemplate.convertAndSend("/topic/messages", message);
+    }
+
+    // Add this for chat messages
+    @KafkaListener(topics = {"chat-messages"})
+    public void handleChatMessage(String message) {
+        log.info("Received chat message: {}", message);
+        messagingTemplate.convertAndSend("/topic/chat", message);
     }
 }
