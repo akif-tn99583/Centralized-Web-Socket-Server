@@ -1,8 +1,15 @@
+server:
+  port: 8080  # Different port from bidding service
+
 spring:
   kafka:
     bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer  # Fixed
     consumer:
-      group-id: websocket-gateway
-      auto-offset-reset: latest
-#    producer:
-#      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      group-id: websocket-service  # Different group-id from bidding service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer   # Fixed
+      properties:
+        spring.json.trusted.packages: "*"

@@ -1,7 +1,5 @@
 package com.technonext.centralizedwebsocketserver.config;
 
-import com.technonext.centralizedwebsocketserver.interceptor.SessionHandshakeInterceptor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
@@ -10,22 +8,24 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 
 @Configuration
 @EnableWebSocketMessageBroker
-@RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
-
-    private final SessionHandshakeInterceptor sessionInterceptor;
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic", "/queue");
+        // Enable simple broker for topics and user destinations
+        config.enableSimpleBroker("/topic", "/user");
+
+        // Set application destination prefix for client messages
         config.setApplicationDestinationPrefixes("/app");
+
+        // Set user destination prefix
         config.setUserDestinationPrefix("/user");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
+        // Register STOMP endpoint for WebSocket connections
         registry.addEndpoint("/ws")
-                .addInterceptors(sessionInterceptor)
                 .setAllowedOriginPatterns("*");
 //                .withSockJS();
     }
